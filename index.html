@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trip Planner</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Trip Planner</h1>
+    <p class="tag">Orchestrator + Itinerary, Budget, Food &amp; Fun, and Logistics agents</p>
+  </header>
+
+  <main>
+    <section id="intake" class="card">
+      <h2>1. Tell it the basics</h2>
+      <form id="intake-form">
+        <div class="grid">
+          <label>Destination(s)
+            <input type="text" name="destination" placeholder="Lisbon &amp; Sintra" required />
+          </label>
+          <label>Start date
+            <input type="date" name="startDate" required />
+          </label>
+          <label>End date
+            <input type="date" name="endDate" required />
+          </label>
+          <label>Party size
+            <input type="number" name="partySize" min="1" value="1" required />
+          </label>
+          <label>Budget ceiling
+            <input type="number" name="budgetCeiling" min="0" placeholder="2500" required />
+          </label>
+          <label>Currency
+            <input type="text" name="currency" placeholder="USD" value="USD" required />
+          </label>
+        </div>
+        <label>Must-dos <span class="hint">(comma separated)</span>
+          <input type="text" name="mustDos" placeholder="Belem Tower, day trip to Sintra" />
+        </label>
+        <label>Constraints <span class="hint">(dietary, mobility, allergies, visas -- comma separated)</span>
+          <input type="text" name="constraints" placeholder="vegetarian, no nuts" />
+        </label>
+        <button type="submit" id="run-btn">Generate plan</button>
+      </form>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section id="decisions" class="card hidden">
+      <h2>Decisions needed</h2>
+      <ul id="decisions-list"></ul>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="card">
+        <h2>Itinerary</h2>
+        <div id="itinerary-view"></div>
+      </div>
+
+      <div class="card">
+        <h2>Budget</h2>
+        <div id="budget-view"></div>
+      </div>
+
+      <div class="card">
+        <h2>Food &amp; Fun</h2>
+        <div id="foodfun-view"></div>
+      </div>
+
+      <div class="card">
+        <h2>Something changed?</h2>
+        <p class="hint">Weather, a delay, a closure, a price jump -- describe it and the plan adapts around it.</p>
+        <form id="adapt-form">
+          <input type="text" name="trigger" placeholder="Rain forecast Tuesday afternoon" required />
+          <button type="submit">Adapt plan</button>
+        </form>
+        <div id="adapt-view"></div>
+      </div>
+
+      <div class="card">
+        <h2>Changelog</h2>
+        <ul id="changelog-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

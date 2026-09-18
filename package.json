@@ -1,0 +1,16 @@
+{
+  "name": "trip-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-agent trip planner (orchestrator + itinerary/budget/food&fun/logistics specialists) backed by the Anthropic API, deployed on Vercel.",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0"
+  },
+  "devDependencies": {
+    "vercel": "^37.0.0"
+  }
+}

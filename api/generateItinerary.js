@@ -7,7 +7,8 @@
  */
 
 import { callAgentForJson } from "../lib/anthropicClient.js";
-import { validateItinerary, validateTripState } from "../lib/validators.js";
+import { validateItinerary } from "../lib/validators.js";
+import { checkTripRequest, statusForError } from "../lib/requestChecks.js";
 import { ITINERARY_PROMPT } from "../lib/prompts.js";
 
 export default async function handler(req, res) {
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
 
   try {
     const { tripState, existingItinerary } = req.body || {};
-    validateTripState(tripState);
+    checkTripRequest(req.body);
 
     const itinerary = validateItinerary(
       await callAgentForJson({
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
     res.status(200).json({ itinerary });
   } catch (err) {
     console.error("generateItinerary failed:", err);
-    res.status(err.name === "ValidationError" ? 502 : 500).json({
+    res.status(statusForError(err)).json({
       error: err.message || "Failed to generate itinerary",
     });
   }

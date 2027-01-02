@@ -7,7 +7,8 @@
  */
 
 import { callAgentForJson } from "../lib/anthropicClient.js";
-import { validateFoodFun, validateTripState } from "../lib/validators.js";
+import { validateFoodFun } from "../lib/validators.js";
+import { checkTripRequest, statusForError } from "../lib/requestChecks.js";
 import { FOOD_FUN_PROMPT } from "../lib/prompts.js";
 
 export default async function handler(req, res) {
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
 
   try {
     const { tripState, itinerary } = req.body || {};
-    validateTripState(tripState);
+    checkTripRequest(req.body);
 
     const foodFun = validateFoodFun(
       await callAgentForJson({
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
     res.status(200).json({ foodFun });
   } catch (err) {
     console.error("generateFoodFun failed:", err);
-    res.status(err.name === "ValidationError" ? 502 : 500).json({
+    res.status(statusForError(err)).json({
       error: err.message || "Failed to generate food & fun recommendations",
     });
   }

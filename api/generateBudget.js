@@ -7,7 +7,8 @@
  */
 
 import { callAgentForJson } from "../lib/anthropicClient.js";
-import { validateBudget, validateTripState } from "../lib/validators.js";
+import { validateBudget } from "../lib/validators.js";
+import { checkTripRequest, statusForError } from "../lib/requestChecks.js";
 import { BUDGET_PROMPT } from "../lib/prompts.js";
 
 export default async function handler(req, res) {
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
 
   try {
     const { tripState, itinerary, foodFun } = req.body || {};
-    validateTripState(tripState);
+    checkTripRequest(req.body);
 
     const budget = validateBudget(
       await callAgentForJson({
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
     res.status(200).json({ budget });
   } catch (err) {
     console.error("generateBudget failed:", err);
-    res.status(err.name === "ValidationError" ? 502 : 500).json({
+    res.status(statusForError(err)).json({
       error: err.message || "Failed to generate budget",
     });
   }

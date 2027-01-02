@@ -9,17 +9,19 @@ needing you to re-answer anything already settled.
 ## How it's structured
 
 ```
+trip-changes.js                 # swaps updated days into the itinerary
 index.html, style.css, app.js   # static frontend -- intake form, itinerary/budget/food&fun views,
                                  # decisions-needed panel, "something changed?" box
 api/
-  orchestrateTrip.js            # first pass: itinerary -> food&fun -> budget -> reconcile
-  generateItinerary.js          # re-run itinerary alone
-  generateBudget.js             # re-run budget alone
-  generateFoodFun.js            # re-run food & fun alone
+  generateItinerary.js          # new plan, step 1: itinerary
+  generateFoodFun.js            # step 2: food & fun
+  generateBudget.js             # step 3: budget (also re-run when a change moves costs)
+  orchestrateTrip.js            # step 4: reconcile conflicts, list decisions
   adaptTrip.js                  # logistics/adaptation: re-plan around one change
 lib/
   anthropicClient.js            # Claude call + JSON parsing/validation plumbing
   prompts.js                    # the 5 system prompts (one per agent)
+  requestChecks.js              # caps trip length and request size before any paid call
   validators.js                 # shape-checks every agent's JSON before it's trusted
 ```
 
@@ -32,11 +34,15 @@ Postgres, etc) and pass a `tripId` instead of the raw state.
 ## Setup
 
 1. `npm install`
-2. Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` (also add it in Vercel Project
+2. Create a `.env` file and set `ANTHROPIC_API_KEY` (also add it in Vercel Project
    Settings -> Environment Variables for the deployed app).
 3. Local dev: `npx vercel dev` (serves the static files and the `/api` functions together).
 4. Deploy: push to `main` (or open a PR for a preview) -- Vercel picks up the repo automatically
    once it's linked to a project.
+5. Lock the deployed app. It has no login of its own, so anyone who can open it can spend your
+   Anthropic credit. In Vercel: Project Settings -> Deployment Protection -> "All Deployments"
+   with Vercel Authentication (https://vercel.com/docs/deployment-protection#all-deployments).
+6. Tests: `npm test` (no API key needed, no credit spent).
 
 ## Using it
 
@@ -45,8 +51,9 @@ Postgres, etc) and pass a `tripId` instead of the raw state.
    then the orchestrator reconciles conflicts and lists anything that actually needs your call
    (everything else it decides itself and logs as reversible).
 3. When something changes mid-trip (weather, a delay, a closure, a price jump), type it into
-   "Something changed?" -- the Logistics & Adaptation agent proposes a fix and only flags it for
-   your decision if it's irreversible or meaningfully more/less expensive.
+   "Something changed?" -- the Logistics & Adaptation agent rewrites the affected days and the app
+   puts them in your itinerary, with an Undo button. If the fix is irreversible or meaningfully
+   more/less expensive, nothing changes until you press "Apply change".
 
 ## Extending
 
